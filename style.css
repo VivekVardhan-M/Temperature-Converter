@@ -1,0 +1,418 @@
+/* style.css */
+/* -------------------------
+   Layout & transitions
+   ------------------------- */
+:root {
+  --card-width: 360px;
+  --card-radius: 14px;
+  --card-padding: 26px;
+  --accent: linear-gradient(90deg,#007bff,#00c6ff);
+  --bottom-bar-height: 64px;
+}
+
+* { box-sizing: border-box; }
+html,body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: background 0.9s ease, color 0.9s ease;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  background-color: #000;
+}
+
+/* Space layer covers full viewport and sits behind the card */
+#space {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Converter card centered above background */
+.container {
+  position: relative;
+  z-index: 5;
+  width: var(--card-width);
+  padding: var(--card-padding);
+  border-radius: var(--card-radius);
+  box-shadow: 0 12px 30px rgba(2,6,23,0.35);
+  text-align: center;
+  background: rgba(255,255,255,0.92);
+  transition: background 0.6s ease, color 0.6s ease, opacity 0.3s ease;
+}
+
+/* Inputs and buttons */
+input[type="number"], select {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: 1px solid rgba(0,0,0,0.12);
+  background: rgba(255,255,255,0.95);
+  outline: none;
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+
+input[type="number"]:focus, select:focus {
+  box-shadow: 0 6px 18px rgba(0,123,255,0.12);
+  border-color: rgba(0,123,255,0.6);
+}
+
+.buttons-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  background: var(--accent);
+  font-weight: 600;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+button:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+
+.controls-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+  justify-content: center;
+}
+
+#result {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg,#ffecd2,#fcb69f);
+  font-weight: 700;
+  color: #222;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .45s ease, transform .45s ease;
+}
+
+/* History */
+#history { margin-top: 18px; text-align: left; }
+#history h3 { margin: 0 0 8px 0; font-size: 14px; }
+#historyList { margin: 0; padding-left: 18px; max-height: 120px; overflow:auto; }
+
+/* Responsive */
+@media (max-width:420px) {
+  .container { width: 92%; padding: 18px; }
+}
+
+/* -------------------------
+   BOTTOM BAR (always visible)
+   ------------------------- */
+#bottomBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--bottom-bar-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  background: linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.18));
+  backdrop-filter: blur(6px);
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+#bottomBar .bar-inner {
+  width: min(1100px, calc(100% - 28px));
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  color: #fff;
+}
+
+#bottomBar label { font-size: 13px; margin-right: 6px; color: #fff; opacity: 0.95; }
+#bottomBar input[type="range"] { width: 220px; }
+#bottomBar #opacityValue { min-width: 48px; text-align: right; font-weight:600; color:#fff; }
+
+/* small button in bar */
+#barThemeToggle {
+  background: rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* -------------------------
+   LIGHT THEME: Sun & Planets (animated)
+   ------------------------- */
+body.light {
+  background: radial-gradient(circle at 30% 20%, #fff9d6 0%, #fff1b8 8%, #ffd27a 20%, #ffb347 40%, #ff8a00 70%);
+  color: #111;
+}
+
+/* Sun (made smaller per request) */
+.sun {
+  position: absolute;
+  width: 140px;   /* reduced size */
+  height: 140px;  /* reduced size */
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  background: radial-gradient(circle at 30% 30%, #fff9c4 0%, #ffd54f 25%, #ffb300 60%, #ff8f00 100%);
+  box-shadow: 0 0 120px rgba(255,180,0,0.45), inset 0 -12px 40px rgba(0,0,0,0.06);
+  z-index: 1;
+  animation: sunPulse 6s ease-in-out infinite;
+  opacity: 1;
+}
+
+@keyframes sunPulse {
+  0% { transform: translate(-50%,-50%) scale(1); filter: blur(0px); }
+  50% { transform: translate(-50%,-50%) scale(1.04); filter: blur(.8px); }
+  100% { transform: translate(-50%,-50%) scale(1); filter: blur(0px); }
+}
+
+/* Orbits container (rings rotate) */
+.orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Individual orbits (sizes adjusted for more planets) */
+.orbit-1 { width: 200px; height: 200px; border: 1px solid rgba(255,255,255,0.12); animation: orbitRotate 12s linear infinite; }
+.orbit-2 { width: 260px; height: 260px; border: 1px dashed rgba(255,255,255,0.10); animation: orbitRotate 18s linear infinite reverse; }
+.orbit-3 { width: 320px; height: 320px; border: 1px dotted rgba(255,255,255,0.08); animation: orbitRotate 24s linear infinite; }
+.orbit-4 { width: 380px; height: 380px; border: 1px dashed rgba(255,255,255,0.07); animation: orbitRotate 30s linear infinite reverse; }
+.orbit-5 { width: 460px; height: 460px; border: 1px dotted rgba(255,255,255,0.06); animation: orbitRotate 40s linear infinite; }
+.orbit-6 { width: 540px; height: 540px; border: 1px solid rgba(255,255,255,0.05); animation: orbitRotate 52s linear infinite reverse; }
+
+@keyframes orbitRotate {
+  from { transform: translate(-50%,-50%) rotate(0deg); }
+  to { transform: translate(-50%,-50%) rotate(360deg); }
+}
+
+/* Planets on orbits */
+.planet {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  transform-origin: center;
+}
+
+/* Mercury (small, gray, crater-like) */
+.mercury {
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle at 30% 30%, #e6e6e6 0%, #bdbdbd 40%, #8f8f8f 100%);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+}
+
+/* Venus (pale yellow, cloudy) */
+.venus {
+  width: 16px;
+  height: 16px;
+  background: radial-gradient(circle at 30% 30%, #fff7d6 0%, #f6e0a3 30%, #e6c97a 60%, #d9b35a 100%);
+  filter: saturate(0.95) contrast(1.02);
+}
+
+/* Earth (blue oceans + greenish continents) */
+.earth {
+  width: 20px;
+  height: 20px;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.0) 18%),
+    radial-gradient(circle at 60% 60%, #2b7bd3 0%, #1f6fb0 60%),
+    radial-gradient(circle at 30% 55%, #2fa36f 0%, transparent 40%),
+    radial-gradient(circle at 70% 30%, #2fa36f 0%, transparent 35%);
+  background-blend-mode: overlay, normal, normal, normal;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.28);
+}
+
+/* Mars (reddish) */
+.mars {
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at 30% 30%, #ffb59e 0%, #e06a4f 40%, #b84a36 100%);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.28);
+}
+
+/* Jupiter (largest, banded) */
+.jupiter {
+  width: 44px;
+  height: 44px;
+  background:
+    linear-gradient(180deg, #d9c3a6 0%, #caa884 12%, #b88b63 25%, #caa884 38%, #d9c3a6 50%, #b88b63 62%, #caa884 75%, #d9c3a6 100%);
+  border-radius: 50%;
+  position: relative;
+  overflow: visible;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+
+/* Great Red Spot on Jupiter (pseudo-element) */
+.jupiter::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 6px;
+  background: rgba(180,40,30,0.95);
+  border-radius: 50%;
+  right: 10px;
+  bottom: 12px;
+  transform: rotate(-20deg);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+}
+
+/* Saturn (with ring) */
+.saturn {
+  width: 36px;
+  height: 36px;
+  background: radial-gradient(circle at 30% 30%, #fff3d6 0%, #f0d7a8 30%, #d6b07a 60%, #b88b63 100%);
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.32);
+}
+
+/* Saturn ring (pseudo-element) */
+.saturn::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%) rotate(18deg);
+  width: 86px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, rgba(200,170,120,0.95), rgba(220,200,160,0.9), rgba(200,170,120,0.95));
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  z-index: -1;
+  opacity: 0.95;
+}
+
+/* subtle planet wobble for liveliness */
+.planet {
+  animation: planetWobble 6s ease-in-out infinite;
+}
+@keyframes planetWobble {
+  0% { transform: translate(-50%,-50%) scale(1); }
+  50% { transform: translate(-50%,-50%) scale(1.06); }
+  100% { transform: translate(-50%,-50%) scale(1); }
+}
+
+/* -------------------------
+   DARK THEME: Moon & Stars (animated blink & dim)
+   ------------------------- */
+body.dark {
+  background: radial-gradient(circle at 20% 20%, #0b1220 0%, #071226 20%, #001021 60%, #000000 100%);
+  color: #eee;
+}
+
+/* Moon */
+.moon {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  background: radial-gradient(circle at 35% 30%, #fffde7 0%, #f0e6c8 30%, #d9d3b0 60%, #bfb89a 100%);
+  box-shadow: 0 0 60px rgba(255,255,255,0.06), inset -12px -8px 24px rgba(0,0,0,0.12);
+  z-index: 1;
+  animation: moonGlow 8s ease-in-out infinite;
+  opacity: 0;
+}
+
+/* Moon glow/dim cycle */
+@keyframes moonGlow {
+  0% { transform: translate(-50%,-50%) scale(1); filter: brightness(1); opacity: 0.95; }
+  40% { transform: translate(-50%,-50%) scale(1.03); filter: brightness(1.25); opacity: 1; }
+  70% { transform: translate(-50%,-50%) scale(1.01); filter: brightness(0.85); opacity: 0.85; }
+  100% { transform: translate(-50%,-50%) scale(1); filter: brightness(1); opacity: 0.95; }
+}
+
+/* Stars container */
+#stars {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+/* Individual star style (created by JS) - star shaped using clip-path */
+.star {
+  position: absolute;
+  border-radius: 0;
+  transform: translateZ(0);
+  animation: starBlink linear infinite;
+  /* default fallback size; JS will set width/height */
+  width: 3px;
+  height: 3px;
+  background: white;
+  clip-path: polygon(
+    50% 0%,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+  filter: drop-shadow(0 0 4px rgba(255,255,255,0.9));
+}
+
+/* star blink/dim keyframes (duration randomized in JS) */
+@keyframes starBlink {
+  0% { transform: scale(0.6); opacity: 0.15; filter: brightness(0.6) drop-shadow(0 0 2px rgba(255,255,255,0.6)); }
+  40% { transform: scale(1.2); opacity: 1; filter: brightness(1.6) drop-shadow(0 0 8px rgba(255,255,255,0.95)); }
+  100% { transform: scale(0.7); opacity: 0.2; filter: brightness(0.7) drop-shadow(0 0 2px rgba(255,255,255,0.6)); }
+}
+
+/* -------------------------
+   Theme-specific visibility
+   ------------------------- */
+/* Light theme: show sun & planets, hide moon & stars */
+body.light .sun,
+body.light .orbit { opacity: 1; transform-origin: center; }
+body.light .moon,
+body.light #stars { opacity: 0; pointer-events: none; }
+
+/* Dark theme: show moon & stars, hide sun & planets */
+body.dark .sun,
+body.dark .orbit { opacity: 0; pointer-events: none; }
+body.dark .moon,
+body.dark #stars { opacity: 1; }
+
+/* Ensure background elements are behind the card */
+.sun, .orbit, .moon, #stars { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+
+/* Keep card visible above everything */
+.container { z-index: 10; }
+
+/* Accessibility focus outlines */
+button:focus, input:focus, select:focus { outline: 3px solid rgba(0,123,255,0.12); outline-offset: 2px; }
